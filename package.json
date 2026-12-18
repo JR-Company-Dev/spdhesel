@@ -1,0 +1,13 @@
+{
+  "name":"spd-hesel-holtland",
+  "private":true,
+  "type":"module",
+  "scripts":{
+    "import":"ruby scripts/import.rb",
+    "dev":"astro dev",
+    "build":"astro build",
+    "preview":"astro preview",
+    "test":"ruby scripts/test.rb"
+  },
+  "dependencies":{"astro":"^5.16.0"}
+}

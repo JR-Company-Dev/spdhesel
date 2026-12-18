@@ -1,0 +1,10 @@
+---
+import { readFileSync } from 'node:fs';
+export function getStaticPaths() {
+  const index = JSON.parse(readFileSync('content/routes.json', 'utf8'));
+  return index.map(({ path, file }) => ({ params: { path: path || undefined }, props: { file } }));
+}
+const page = JSON.parse(readFileSync('content/' + Astro.props.file, 'utf8'));
+---
+<!doctype html>
+<html {...page.html}><head set:html={page.head}></head><body {...page.attributes} set:html={page.body}></body></html>
