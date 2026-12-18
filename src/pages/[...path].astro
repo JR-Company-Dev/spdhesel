@@ -5,6 +5,17 @@ export function getStaticPaths() {
   return index.map(({ path, file }) => ({ params: { path: path || undefined }, props: { file } }));
 }
 const page = JSON.parse(readFileSync('content/' + Astro.props.file, 'utf8'));
+// Imported pages may explicitly allow indexing. Override them on every build.
+const head = page.head.replace(
+  /<meta\b[^>]*\sname\s*=\s*(?:"(?:robots|googlebot|bingbot)"|'(?:robots|googlebot|bingbot)'|(?:robots|googlebot|bingbot)(?=[\s/>]))[^>]*>/gi,
+  ''
+);
 ---
 <!doctype html>
-<html {...page.html}><head set:html={page.head}></head><body {...page.attributes} set:html={page.body}></body></html>
+<html {...page.html}>
+  <head>
+    <meta name="robots" content="noindex, nofollow" />
+    <Fragment set:html={head} />
+  </head>
+  <body {...page.attributes} set:html={page.body}></body>
+</html>
