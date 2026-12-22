@@ -1,5 +1,7 @@
 name: SPD Hesel - spdhesel.josuarahn.com
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       mode:
@@ -45,5 +47,5 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: "."
-          MODE: ${{ inputs.mode }}
+          MODE: check-only
         run: python3 scripts/spd-preview.py "$MODE"
