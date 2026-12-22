@@ -1,0 +1,49 @@
+name: SPD Hesel - spdhesel.josuarahn.com
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check-only prüft FTPS ohne Schreibzugriff. publish veröffentlicht die Vorschau."
+        type: choice
+        options: [check-only, publish]
+        default: check-only
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: spdhesel-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Astro sources
+        if: inputs.mode == 'publish'
+        run: |
+          test -s content/routes.json && test -d public/original && test -s package-lock.json || {
+            echo "::error::Import und package-lock.json fehlen im Repository. Kein Upload."
+            exit 1
+          }
+      - uses: actions/setup-node@v4
+        if: inputs.mode == 'publish'
+        with:
+          node-version: 24
+      - name: Build and verify preview
+        if: inputs.mode == 'publish'
+        run: |
+          npm ci
+          npm run build
+          python3 scripts/spd-preview.py verify
+      - name: Check FTPS or publish verified site
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || vars.FTP_SERVER_DIR }}
+          MODE: ${{ inputs.mode }}
+        run: python3 scripts/spd-preview.py "$MODE"
